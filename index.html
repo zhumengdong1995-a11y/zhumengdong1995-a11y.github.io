@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf6ed">
+  <title>你好，世界。 · zhumengdong.com</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle fill='%23dc5635' cx='24' cy='24' r='21'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #152f39; background: #faf6ed }
+    main { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; isolation: isolate;
+      background: linear-gradient(#fbf8f1, #f9f1df 70%, #ebd8bd) }
+    header { position: absolute; top: 7%; left: 8%; display: flex; align-items: center;
+      gap: .8em; font: 500 clamp(15px,1.35vw,21px) Georgia,serif; letter-spacing: .035em }
+    header svg { width: 1.55em; height: 1.55em }
+    section { padding: 28vh 0 36vh 10%; padding: 28svh 0 36svh 10%;
+      font-family: "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif }
+    h1 { font-size: clamp(42px,7vw,118px); font-weight: 500; margin: 0; letter-spacing: .04em }
+    h1 span { color: #d95535 }
+    p { margin: 1.4em 0 0 .25em; color: #38525b; font-size: clamp(16px,1.55vw,24px); letter-spacing: .16em }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
+    @media (max-aspect-ratio: 4/5) {
+      section { padding: 24svh 0 42svh 8% }
+      h1 { font-size: 13vw }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="5" fill="#cc492e"/>
+        <path d="M7 8H25L7 24H25M7 15H13M19 17H25" fill="none" stroke="#fff9ef" stroke-width="2"/>
+      </svg>
+      zhumengdong.com
+    </header>
+    <section>
+      <h1>你好，世界<span>。</span></h1>
+      <p>欢迎来到我的个人网站。</p>
+    </section>
+    <canvas aria-hidden="true"></canvas>
+  </main>
+  <script>
+    // Draw a still landscape at the current viewport size.
+    const paper = document.querySelector('canvas');
+    const ctx = paper.getContext('2d');
+    function paint() {
+      const w = paper.clientWidth, h = paper.clientHeight;
+      const scale = Math.min(devicePixelRatio || 1, 2);
+      paper.width = Math.round(w * scale);
+      paper.height = Math.round(h * scale);
+      ctx.scale(scale, scale);
+      let seed = 2027;
+      const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const narrow = w/h <= .8;
+      const x = w * (narrow ? .71 : .77), y = h * (narrow ? .575 : .47);
+      const r = Math.min(w * .115, h * .124);
+      const sun = ctx.createLinearGradient(x,y-r,x,y+r);
+      sun.addColorStop(0,'#dc5032');
+      sun.addColorStop(1,'#f4a665');
+      ctx.fillStyle = sun;
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fill();
+      function ridge(points, top, base, amount) {
+        const ink = ctx.createLinearGradient(0,h*Math.min(...points),0,h*Math.max(...points));
+        ink.addColorStop(0,top);
+        ink.addColorStop(1,base);
+        ctx.fillStyle = ink;
+        ctx.beginPath();
+        ctx.moveTo(0,h);
+        function segment(a,b,c,d,depth) {
+          if (depth === 0) { ctx.lineTo(c,d); return }
+          const midX = (a+c)/2, midY = (b+d)/2 + (random()-.5)*amount*Math.pow(.57,8-depth);
+          segment(a,b,midX,midY,depth-1);
+          segment(midX,midY,c,d,depth-1);
+        }
+        const dx = w/(points.length-1);
+        ctx.lineTo(0,points[0]*h);
+        for(let i=1;i<points.length;i++) segment((i-1)*dx,points[i-1]*h,i*dx,points[i]*h,8);
+        ctx.lineTo(w,h);
+        ctx.fill();
+      }
+      ridge([.76,.73,.76,.7,.74,.67,.63,.68,.61,.55,.61,.51,.56].map(v=>v+(narrow?.08:0)), '#91a4a3','#f8efdf', h*.048);
+      ridge([.66,.69,.74,.72,.78,.8,.75,.73,.69,.72,.68,.64,.6].map(v=>v+(narrow?.07:0)), '#67878a','#f3ede0',h*.046);
+      ridge([.77,.8,.82,.85,.86,.83,.81,.77,.73,.76,.71,.73,.68].map(v=>v+(narrow?.055:0)), '#446a72','#c5cec3',h*.044);
+      ridge([.74,.78,.8,.85,.88,.93,.95,.92,.89,.87,.83,.8,.79], '#2d535f','#789294',h*.035);
+      ridge([.83,.86,.91,.92,.97,1.02,1.04,.99,.96,.95,.92,.87,.84], '#163946','#355962',h*.026);
+      ctx.strokeStyle = '#253e45';
+      ctx.lineWidth = 1.35;
+      for(const [u,v,s] of [[-1.7,-.33,.11],[-1.39,-.55,.078],[-1.05,-.62,.056],[-2.04,-.28,.063]]) {
+        const a=x+u*r,b=y+v*r,l=r*s;
+        ctx.beginPath();
+        ctx.moveTo(a-l,b-.43*l);
+        ctx.quadraticCurveTo(a-.2*l,b-.46*l,a,b);
+        ctx.quadraticCurveTo(a+.23*l,b-.63*l,a+l,b-.76*l);
+        ctx.stroke();
+      }
+      const grain=ctx.getImageData(0,0,paper.width,paper.height);
+      const px=grain.data;
+      for(let i=0;i<px.length;i+=4) {
+        const n = (random()-.5)*11;
+        if(px[i+3]) { px[i]+=n; px[i+1]+=n; px[i+2]+=n }
+        else { px[i+3]=Math.abs(n) }
+      }
+      ctx.putImageData(grain,0,0);
+    }
+    new ResizeObserver(paint).observe(paper);
+  </script>
+</body>
+</html>
